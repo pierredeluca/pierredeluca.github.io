@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla authorization code</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem;color:#222}
+textarea{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,monospace;font-size:1.2rem;padding:.75rem;border:2px solid #888;border-radius:10px;word-break:break-all}
+button{font-size:1.2rem;padding:.8rem 1.4rem;margin-top:.75rem;border-radius:10px;border:0;background:#0a66ff;color:#fff;width:100%}
+.muted{color:#666;font-size:.95rem}
+.err{color:#b00020}
+</style>
+</head>
+<body>
+<h1>Tesla authorization code</h1>
+<div id="ok" hidden>
+<p>Copy this code and paste it back in the chat with your assistant:</p>
+<textarea id="code" rows="4" readonly onclick="this.select()"></textarea>
+<button id="copy">Copy code</button>
+<p class="muted" id="state"></p>
+</div>
+<div id="bad" hidden>
+<p class="err" id="msg"></p>
+</div>
+<script>
+(function () {
+  var p = new URLSearchParams(window.location.search);
+  var code = p.get("code");
+  var state = p.get("state");
+  var err = p.get("error");
+  if (code) {
+    document.getElementById("ok").hidden = false;
+    var t = document.getElementById("code");
+    t.value = code;
+    if (state) document.getElementById("state").textContent = "state: " + state;
+    document.getElementById("copy").onclick = function () {
+      t.select();
+      var done = function () { document.getElementById("copy").textContent = "Copied"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, function () { try { document.execCommand("copy"); done(); } catch (e) {} });
+      } else { try { document.execCommand("copy"); done(); } catch (e) {} }
+    };
+  } else {
+    document.getElementById("bad").hidden = false;
+    document.getElementById("msg").textContent = err
+      ? ("Authorization failed: " + err + (p.get("error_description") ? " - " + p.get("error_description") : ""))
+      : "No authorization code in the URL.";
+  }
+})();
+</script>
+</body>
+</html>
